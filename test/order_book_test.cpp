@@ -126,3 +126,187 @@ TEST(PriceLevelStructTest, RejectedOrderLeavesLevelUnchanged) {
     EXPECT_EQ(wrong_side.previous_order, nullptr);
     EXPECT_EQ(wrong_side.next_order, nullptr);
 }
+
+TEST(PriceLevelStructTest, RemoveOrderHeadSucceeds) {
+    Order a = Order();
+    a.side = Side::Buy;
+    a.quantity = 1;
+    Order b = Order();
+    b.side = Side::Buy;
+    b.quantity = 2;
+    Order c = Order();
+    c.side = Side::Buy;
+    c.quantity = 4;
+
+    PriceLevel p = PriceLevel();
+    p.side = Side::Buy;
+
+    ASSERT_TRUE(p.add_order(&a));
+    ASSERT_TRUE(p.add_order(&b));
+    ASSERT_TRUE(p.add_order(&c));
+
+    EXPECT_TRUE(p.remove_order(&a));
+
+    EXPECT_EQ(p.head_order, &b);
+    EXPECT_EQ(p.tail_order, &c);
+    EXPECT_EQ(p.quantity, 6u);
+    EXPECT_EQ(p.head_order->next_order, &c);
+    EXPECT_EQ(p.head_order->previous_order, nullptr);
+    EXPECT_EQ(p.tail_order->next_order, nullptr);
+    EXPECT_EQ(p.tail_order->previous_order, &b);
+
+    EXPECT_EQ(a.next_order, nullptr);
+    EXPECT_EQ(a.previous_order, nullptr);
+    EXPECT_EQ(a.quantity, 1u);
+    EXPECT_EQ(a.side, Side::Buy);
+}
+
+TEST(PriceLevelStructTest, RemoveOrderMiddleSucceeds) {
+    Order a = Order();
+    a.side = Side::Buy;
+    a.quantity = 1;
+    Order b = Order();
+    b.side = Side::Buy;
+    b.quantity = 2;
+    Order c = Order();
+    c.side = Side::Buy;
+    c.quantity = 4;
+
+    PriceLevel p = PriceLevel();
+    p.side = Side::Buy;
+
+    ASSERT_TRUE(p.add_order(&a));
+    ASSERT_TRUE(p.add_order(&b));
+    ASSERT_TRUE(p.add_order(&c));
+
+    EXPECT_TRUE(p.remove_order(&b));
+
+    EXPECT_EQ(p.head_order, &a);
+    EXPECT_EQ(p.tail_order, &c);
+    EXPECT_EQ(p.quantity, 5u);
+    EXPECT_EQ(a.previous_order, nullptr);
+    EXPECT_EQ(a.next_order, &c);
+    EXPECT_EQ(c.previous_order, &a);
+    EXPECT_EQ(c.next_order, nullptr);
+
+    EXPECT_EQ(b.previous_order, nullptr);
+    EXPECT_EQ(b.next_order, nullptr);
+}
+
+TEST(PriceLevelStructTest, RemoveOrderTailSucceeds) {
+    Order a = Order();
+    a.side = Side::Buy;
+    a.quantity = 1;
+    Order b = Order();
+    b.side = Side::Buy;
+    b.quantity = 2;
+    Order c = Order();
+    c.side = Side::Buy;
+    c.quantity = 4;
+
+    PriceLevel p = PriceLevel();
+    p.side = Side::Buy;
+
+    ASSERT_TRUE(p.add_order(&a));
+    ASSERT_TRUE(p.add_order(&b));
+    ASSERT_TRUE(p.add_order(&c));
+
+    EXPECT_TRUE(p.remove_order(&c));
+
+    EXPECT_EQ(p.head_order, &a);
+    EXPECT_EQ(p.tail_order, &b);
+    EXPECT_EQ(p.quantity, 3u);
+    EXPECT_EQ(a.previous_order, nullptr);
+    EXPECT_EQ(a.next_order, &b);
+    EXPECT_EQ(b.previous_order, &a);
+    EXPECT_EQ(b.next_order, nullptr);
+
+    EXPECT_EQ(c.previous_order, nullptr);
+    EXPECT_EQ(c.next_order, nullptr);
+}
+
+TEST(PriceLevelStructTest, RemoveOrderOnlySucceeds) {
+    Order a = Order();
+    a.side = Side::Buy;
+    a.quantity = 1;
+
+    PriceLevel p = PriceLevel();
+    p.side = Side::Buy;
+
+    ASSERT_TRUE(p.add_order(&a));
+
+    EXPECT_TRUE(p.remove_order(&a));
+
+    EXPECT_EQ(p.head_order, nullptr);
+    EXPECT_EQ(p.tail_order, nullptr);
+    EXPECT_EQ(p.quantity, 0u);
+
+    EXPECT_EQ(a.previous_order, nullptr);
+    EXPECT_EQ(a.next_order, nullptr);
+}
+
+TEST(PriceLevelStructTest, RemoveOrderNullptrFails) {
+    Order a = Order();
+    a.side = Side::Buy;
+    a.quantity = 1;
+    Order b = Order();
+    b.side = Side::Buy;
+    b.quantity = 2;
+    Order c = Order();
+    c.side = Side::Buy;
+    c.quantity = 4;
+
+    PriceLevel p = PriceLevel();
+    p.side = Side::Buy;
+
+    ASSERT_TRUE(p.add_order(&a));
+    ASSERT_TRUE(p.add_order(&b));
+    ASSERT_TRUE(p.add_order(&c));
+
+    EXPECT_FALSE(p.remove_order(nullptr));
+
+    EXPECT_EQ(p.head_order, &a);
+    EXPECT_EQ(p.tail_order, &c);
+    EXPECT_EQ(p.quantity, 7u);
+    EXPECT_EQ(a.previous_order, nullptr);
+    EXPECT_EQ(a.next_order, &b);
+    EXPECT_EQ(b.previous_order, &a);
+    EXPECT_EQ(b.next_order, &c);
+    EXPECT_EQ(c.previous_order, &b);
+    EXPECT_EQ(c.next_order, nullptr);
+}
+
+TEST(PriceLevelStructTest, RemoveOrderWrongSideFails) {
+    Order a = Order();
+    a.side = Side::Buy;
+    a.quantity = 1;
+    Order b = Order();
+    b.side = Side::Buy;
+    b.quantity = 2;
+    Order c = Order();
+    c.side = Side::Buy;
+    c.quantity = 4;
+
+    PriceLevel p = PriceLevel();
+    p.side = Side::Buy;
+
+    ASSERT_TRUE(p.add_order(&a));
+    ASSERT_TRUE(p.add_order(&b));
+    ASSERT_TRUE(p.add_order(&c));
+
+    // Orders don't switch sides in normal use. This is forced so that only the side check can
+    // reject an order that is in the level.
+    a.side = Side::Sell;
+
+    EXPECT_FALSE(p.remove_order(&a));
+
+    EXPECT_EQ(p.head_order, &a);
+    EXPECT_EQ(p.tail_order, &c);
+    EXPECT_EQ(p.quantity, 7u);
+    EXPECT_EQ(a.previous_order, nullptr);
+    EXPECT_EQ(a.next_order, &b);
+    EXPECT_EQ(b.previous_order, &a);
+    EXPECT_EQ(b.next_order, &c);
+    EXPECT_EQ(c.previous_order, &b);
+    EXPECT_EQ(c.next_order, nullptr);
+}
