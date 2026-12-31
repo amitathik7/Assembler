@@ -4,10 +4,10 @@ title: Decide who guarantees an order belongs to a level before removal
 status: Review
 assignee: []
 created_date: '2026-12-26T23:20:34Z'
-updated_date: '2026-12-31T19:44:34Z'
+updated_date: '2026-12-31T19:46:41Z'
 field_updated_at:
   status: '2026-12-31T19:44:34.272Z'
-  content: '2026-12-31T19:44:30.131Z'
+  content: '2026-12-31T19:46:41.401Z'
 labels:
   - mine
 milestone: m-0
@@ -36,6 +36,10 @@ workflow_history:
   - at: '2026-12-31T19:44:34Z'
     from: In Progress
     status: Review
+  - at: '2026-12-31T19:46:41Z'
+    checked: {dod: [1]}
+  - at: '2026-12-31T19:46:41Z'
+    checked: {dod: [2]}
 ---
 
 ## Description
@@ -55,8 +59,8 @@ Out of scope: Building the order book.
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 I can explain the change to someone with no context
-- [ ] #2 All tests pass
+- [x] #1 I can explain the change to someone with no context
+- [x] #2 All tests pass
 <!-- DOD:END -->
 
 ## Implementation Notes
